@@ -1,0 +1,46 @@
+name: Build and Verify Travel Management System
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 🧩 Checkout repository
+        uses: actions/checkout@v4
+
+      # ===== BACKEND =====
+      - name: ☕ Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'   # or 17 depending on your pom.xml
+
+      - name: 📦 Build Spring Boot backend
+        working-directory: ./carrental-backend
+        run: |
+          mvn clean package -DskipTests
+
+      # ===== FRONTEND =====
+      - name: ⚙️ Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: 📦 Install frontend dependencies
+        working-directory: ./carrental-frontend
+        run: |
+          npm install
+
+      - name: 🏗️ Build frontend (Vite)
+        working-directory: ./carrental-frontend
+        run: |
+          npm run build
+
+      - name: ✅ Done
+        run: echo "✅ Build completed successfully!"
